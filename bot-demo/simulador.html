@@ -1,0 +1,211 @@
+<title>Simulador de asistente</title>
+<meta name="claude:search" content="Simulador de un asistente de WhatsApp con inteligencia artificial para negocios locales. Escribes como si fueras un cliente y el asistente contesta con la información del negocio, agenda citas y pasa a una persona cuando hace falta. Tiene plantillas para clínica dental, estética e inmobiliaria, y la información del negocio se puede editar. Parece un chat de celular junto a un panel de configuración.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work tool, shown to business owners
+   IDEA a real phone chat at night: the client writes, the assistant answers in seconds
+   PICTURE the phone with the live conversation, large, left
+   COLOUR deep green #0b3d33 header, chat wallpaper beige, bubbles white / pale green, coral for human handoff
+   TYPE Inter Tight 700 + Inter
+   LAYOUT laptop: phone left, controls + citas right; phone: title, phone, controls */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6f3,#0f1513);--ink:light-dark(#111b18,#e7eeeb);--mut:light-dark(#5b6b66,#9fb0aa);--line:light-dark(#d9e0dc,#26332f);--card:light-dark(#ffffff,#16201d);--top:#0b3d33;--wall:light-dark(#ece5dd,#0b1411);--me:light-dark(#d9fdd3,#145c46);--bot:light-dark(#ffffff,#1f2c28);--acc:#1aa36b;--warn:#e8604c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px));max-width:1240px;margin:0 auto}
+h1{font:700 clamp(30px,4vw,44px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 6px}
+.sub{color:var(--mut);margin:0 0 22px;max-width:64ch}
+.grid{display:grid;gap:28px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:860px){.grid{grid-template-columns:minmax(0,420px) minmax(0,1fr)}}
+.phone{background:#111;border-radius:38px;padding:10px;box-shadow:0 1px 0 rgba(0,0,0,.05),0 18px 40px -24px rgba(0,0,0,.45);max-width:420px;width:100%;margin:0 auto}
+.screen{border-radius:30px;overflow:hidden;display:flex;flex-direction:column;height:min(720px,82svh);background:var(--wall)}
+.status{background:var(--top);color:#cfe7df;font-size:12px;display:flex;justify-content:space-between;padding:8px 18px 0}
+.head{background:var(--top);color:#fff;display:flex;align-items:center;gap:10px;padding:8px 14px 10px}
+.av{width:38px;height:38px;border-radius:50%;background:#e8f5ef;color:var(--top);display:grid;place-items:center;font-weight:700;flex:none}
+.hn{font-weight:600;line-height:1.2}.hs{font-size:12px;color:#a9d6c6}
+.msgs{flex:1;overflow-y:auto;padding:14px 12px;display:flex;flex-direction:column;gap:6px;background-image:radial-gradient(color-mix(in srgb,var(--ink) 6%,transparent) 1px,transparent 1.2px);background-size:18px 18px}
+.day{align-self:center;background:var(--card);color:var(--mut);font-size:12px;padding:3px 10px;border-radius:8px;margin-bottom:6px}
+.b{max-width:82%;padding:7px 10px 18px;border-radius:10px;position:relative;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.4;box-shadow:0 1px 0 rgba(0,0,0,.08)}
+.b.u{align-self:flex-end;background:var(--me);border-top-right-radius:2px}
+.b.a{align-self:flex-start;background:var(--bot);border-top-left-radius:2px}
+.b time{position:absolute;right:8px;bottom:3px;font-size:11px;color:var(--mut)}
+.tag{align-self:center;font-size:12px;padding:4px 10px;border-radius:8px;color:#fff}
+.tag.cita{background:var(--acc)}.tag.hum{background:var(--warn)}
+.typing{color:var(--mut);font-style:italic}
+form.bar{display:flex;gap:8px;padding:8px;background:var(--wall)}
+form.bar input{flex:1;font:16px Inter,sans-serif;border:0;border-radius:22px;padding:11px 16px;background:var(--card);color:var(--ink)}
+.send{width:44px;height:44px;border-radius:50%;border:0;background:var(--acc);color:#fff;font-size:18px;cursor:pointer;flex:none}
+.send:disabled{opacity:.5}
+.panel{display:grid;gap:18px;align-content:start}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.box h2{font:700 18px/1.2 "Inter Tight",Inter,sans-serif;margin:0 0 10px}
+.seg{display:flex;flex-wrap:wrap;gap:8px}
+.seg button,.chip,.ghost{font:500 14px Inter,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 14px;cursor:pointer;min-height:40px}
+.seg button[aria-pressed=true]{background:var(--top);border-color:var(--top);color:#fff}
+.chip:hover,.ghost:hover,.seg button:hover{border-color:var(--acc)}
+label{display:block;font-size:14px;font-weight:600;margin:12px 0 6px}
+textarea,input.f{width:100%;font:15px/1.45 Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--bg);color:var(--ink)}
+textarea{min-height:220px;resize:vertical}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cit{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.cit li{border-left:3px solid var(--acc);padding:6px 10px;background:var(--bg);border-radius:0 8px 8px 0;font-size:15px}
+.cit li.h{border-color:var(--warn)}
+.empty{color:var(--mut);font-size:14px;margin:0}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+.err{color:var(--warn);font-size:14px;margin:8px 0 0}
+</style>
+
+<div class="band">
+  <h1>Simulador de asistente con IA</h1>
+  <p class="sub">Escribe como si fueras un cliente a las 11:40 de la noche. El asistente contesta con la información del negocio, agenda la cita y pasa a una persona cuando hace falta. Cambia la plantilla o pega los datos de un negocio real para armarle su demo.</p>
+
+  <div class="grid">
+    <div class="phone">
+      <div class="screen">
+        <div class="status"><span>23:40</span><span>5G ▮▮▮</span></div>
+        <div class="head"><div class="av" id="av">CD</div><div><div class="hn" id="hn">Clínica Dental</div><div class="hs" id="hs">en línea</div></div></div>
+        <div class="msgs" id="msgs"></div>
+        <form class="bar" id="bar"><input id="inp" autocomplete="off" placeholder="Escribe un mensaje" aria-label="Mensaje"><button class="send" id="send" aria-label="Enviar">➤</button></form>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="box">
+        <h2>Prueba rápida</h2>
+        <div class="row" id="chips" style="margin-top:0"></div>
+        <p class="err" id="err" hidden></p>
+      </div>
+
+      <div class="box">
+        <h2>Citas y pases a humano</h2>
+        <ul class="cit" id="cit"></ul>
+        <p class="empty" id="citEmpty">Todavía no hay citas. Pídele una al asistente.</p>
+      </div>
+
+      <div class="box">
+        <h2>Negocio</h2>
+        <div class="seg" id="seg"></div>
+        <label for="nombre">Nombre del negocio</label>
+        <input class="f" id="nombre">
+        <label for="kb">Información del negocio (base de conocimiento)</label>
+        <textarea id="kb"></textarea>
+        <div class="row"><button class="ghost" id="reset">Reiniciar chat</button><button class="ghost" id="restore">Restaurar plantilla</button></div>
+        <p class="note">Los datos de las plantillas son de ejemplo. Los cambios se guardan solo en este navegador.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+const PRESETS={
+dental:{label:"Clínica dental",nombre:"Clínica Dental Sonrisa Morelia",chips:["¿Cuánto cuesta una limpieza?","¿Dónde están? ¿Hay estacionamiento?","¿Tienen cita mañana?","Me duele mucho una muela","¿Aceptan tarjeta y dan factura?"],kb:`Clínica Dental Sonrisa Morelia (DATOS DE EJEMPLO)
+Dirección: Av. Camelinas 1234, Col. Electricistas, Morelia, Mich. Frente a la plaza.
+Estacionamiento: 6 cajones propios gratis.
+Horario: lunes a viernes 9:00 a 19:00, sábado 9:00 a 14:00. Domingo cerrado.
+Teléfono de recepción: 443 555 0123.
+
+Servicios y precios de referencia (la valoración define el costo final):
+- Valoración y diagnóstico: $300 (se descuenta si inicia tratamiento). 30 min.
+- Limpieza dental (profilaxis): desde $600. 45 min.
+- Resina (empaste): desde $700 por pieza.
+- Blanqueamiento en consultorio: desde $3,500.
+- Extracción simple: desde $800. Muela del juicio: desde $2,500, requiere valoración y radiografía.
+- Ortodoncia con brackets: enganche desde $3,000 y mensualidades desde $900. Valoración obligatoria.
+- Endodoncia: desde $3,500 según la pieza.
+
+Pagos: efectivo, transferencia, tarjeta de débito y crédito. 3 y 6 meses sin intereses en tratamientos mayores a $3,000. Sí damos factura.
+Seguros: no trabajamos con aseguradoras; damos factura para reembolso.
+Citas: se apartan con nombre y horario. Cancelaciones con 24 h de anticipación.
+Urgencias: dolor fuerte, inflamación o sangrado se atienden el mismo día si hay espacio; pasar a humano.
+Doctores: Dra. Ana López (odontología general) y Dr. Luis Ramírez (ortodoncia).`},
+estetica:{label:"Estética y spa",nombre:"Estética Bella Altozano",chips:["¿Cuánto cuesta un facial?","¿Tienen paquetes de depilación láser?","¿Hay lugar el sábado?","Quiero cancelar mi cita","¿Dónde se ubican?"],kb:`Estética Bella Altozano (DATOS DE EJEMPLO)
+Dirección: Paseo Altozano 500, local 12, Morelia, Mich.
+Horario: martes a sábado 10:00 a 20:00, domingo 10:00 a 15:00. Lunes cerrado.
+Servicios: facial hidratante $650 (60 min), limpieza facial profunda $850, depilación láser axilas desde $350 por sesión o paquete de 6 sesiones $1,800, uñas acrílicas desde $450, pestañas pelo a pelo $700, masaje relajante $750 (60 min).
+Pagos: efectivo, tarjeta y transferencia. Se pide anticipo de $200 para citas de sábado.
+Cancelaciones: con 24 h de anticipación o se pierde el anticipo.
+Promoción del mes: 15% en el primer facial.`},
+inmo:{label:"Inmobiliaria",nombre:"Casas Tres Marías Inmobiliaria",chips:["¿Qué casas tienen en Tres Marías?","¿Aceptan crédito Infonavit?","Quiero agendar una visita","¿Cuánto es el enganche?","¿Tienen departamentos en renta?"],kb:`Casas Tres Marías Inmobiliaria (DATOS DE EJEMPLO)
+Oficina: Av. Tres Marías 200, Morelia, Mich. Lunes a sábado 9:00 a 18:00.
+Propiedades en venta:
+- Casa 3 recámaras, 2.5 baños, 160 m² construcción, fraccionamiento con alberca, Tres Marías: $3,450,000.
+- Casa 2 recámaras, 2 baños, 110 m², Altozano: $2,600,000.
+- Terreno 250 m² en Tres Marías: $1,350,000.
+En renta: departamento 2 recámaras amueblado en Chapultepec, $13,500 al mes, depósito de un mes y aval o póliza jurídica.
+Créditos: aceptamos Infonavit, Fovissste, crédito bancario y cofinavit. Enganche típico desde 10%.
+Visitas: con cita, de lunes a sábado. Pedir nombre, propiedad de interés, presupuesto y forma de pago.
+Pasar a asesor humano si quieren negociar precio o hacer una oferta.`}
+};
+
+const $=id=>document.getElementById(id);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let cur=store.get("preset")||"dental";if(!PRESETS[cur])cur="dental";
+let turns=[],citas=[],busy=false,sample=null,ctl=null;
+
+function data(){const s=store.get("biz_"+cur);return s||{nombre:PRESETS[cur].nombre,kb:PRESETS[cur].kb}}
+function initials(n){return n.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"AI"}
+function now(){const d=new Date();return d.getHours().toString().padStart(2,"0")+":"+d.getMinutes().toString().padStart(2,"0")}
+
+function renderSeg(){$("seg").innerHTML="";for(const k in PRESETS){const b=document.createElement("button");b.type="button";b.textContent=PRESETS[k].label;b.setAttribute("aria-pressed",k===cur);b.onclick=()=>{cur=k;store.set("preset",k);load()};$("seg").append(b)}}
+function renderChips(){$("chips").innerHTML="";for(const c of PRESETS[cur].chips){const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=c;b.onclick=()=>send(c);$("chips").append(b)}}
+function renderHead(){const d=data();$("hn").textContent=d.nombre;$("av").textContent=initials(d.nombre)}
+function renderCitas(){const ul=$("cit");ul.innerHTML="";for(const c of citas){const li=document.createElement("li");if(c.h)li.className="h";li.textContent=c.t;ul.append(li)}$("citEmpty").hidden=citas.length>0}
+
+function bubble(role,text){const b=document.createElement("div");b.className="b "+(role==="user"?"u":"a");const s=document.createElement("span");s.textContent=text;const t=document.createElement("time");t.textContent=now();b.append(s,t);$("msgs").append(b);$("msgs").scrollTop=$("msgs").scrollHeight;return s}
+function tag(cls,text){const d=document.createElement("div");d.className="tag "+cls;d.textContent=text;$("msgs").append(d);$("msgs").scrollTop=$("msgs").scrollHeight}
+
+function resetChat(){if(ctl)ctl.abort();turns=[];citas=[];$("msgs").innerHTML='<div class="day">Hoy</div>';renderCitas();$("err").hidden=true}
+function load(){const d=data();$("nombre").value=d.nombre;$("kb").value=d.kb;renderSeg();renderChips();renderHead();resetChat()}
+function save(){store.set("biz_"+cur,{nombre:$("nombre").value.trim()||PRESETS[cur].nombre,kb:$("kb").value});renderHead()}
+
+function rules(){const d=data();const f=new Date();const fecha=f.toLocaleDateString("es-MX",{weekday:"long",day:"numeric",month:"long"});
+return `Actúa como el asistente de WhatsApp de "${d.nombre}" en Morelia, Michoacán. Hoy es ${fecha} y son las 23:40 (el negocio está cerrado; tú atiendes).
+Reglas:
+- Español de México, amable, breve: máximo 3 o 4 líneas por mensaje, una pregunta a la vez. Sin markdown ni asteriscos. Puedes usar un emoji ocasional.
+- Responde SOLO con la información de abajo. Si algo no está, di que lo confirmas con el equipo a primera hora y agrega al final la línea [HUMANO: motivo].
+- Nunca des diagnósticos ni consejos médicos. Si hay dolor fuerte, inflamación, sangrado o urgencia, muestra empatía, ofrece la primera cita disponible y agrega [HUMANO: urgencia].
+- Si el cliente pide hablar con una persona, está molesto, quiere negociar o es una queja, agrega [HUMANO: motivo].
+- Intenta siempre llevar a una cita o visita: pide nombre, servicio y horario preferido. Ofrece 2 horarios concretos dentro del horario del negocio (es una demo, inventa disponibilidad razonable).
+- Cuando el cliente confirme nombre, servicio y horario, confirma la cita y agrega al final, en su propia línea: [CITA: nombre | servicio | día y hora].
+- Las etiquetas entre corchetes son internas; escríbelas exactamente así y solo una vez.
+
+Información del negocio:
+${d.kb}
+
+A continuación empieza la conversación con el cliente. Responde solo como el asistente.`}
+
+function strip(t){return t.replace(/\[(CITA|HUMANO):[^\]]*\]?/g,"").replace(/\n{3,}/g,"\n\n").trim()}
+
+async function send(text){text=(text||"").trim();if(!text||busy)return;
+if(!sample){$("err").textContent="El asistente no está disponible en esta vista. Ábrelo desde claude.ai con tu sesión iniciada.";$("err").hidden=false;return}
+$("err").hidden=true;busy=true;$("send").disabled=true;$("inp").value="";
+bubble("user",text);turns.push({role:"user",content:text});
+$("hs").textContent="escribiendo…";const out=bubble("assistant","…");out.classList.add("typing");
+ctl=new AbortController();
+try{
+ const keep=turns.slice(-16);if(keep[0]&&keep[0].role!=="user")keep.shift();
+ const {text:ans}=await sample([{role:"user",content:rules()},...keep],{modelTier:"quick",cache:false,signal:ctl.signal,onText:({text:t})=>{out.classList.remove("typing");out.textContent=strip(t)||"…";$("msgs").scrollTop=$("msgs").scrollHeight}});
+ out.classList.remove("typing");out.textContent=strip(ans);turns.push({role:"assistant",content:ans});
+ const c=ans.match(/\[CITA:([^\]]+)\]/);if(c){const v=c[1].trim();citas.unshift({t:"Cita: "+v.split("|").map(s=>s.trim()).join(" · ")});tag("cita","✓ Cita registrada");}
+ const h=ans.match(/\[HUMANO:([^\]]+)\]/);if(h){citas.unshift({h:1,t:"Pasar a humano: "+h[1].trim()});tag("hum","Se avisó al equipo");}
+ renderCitas();
+}catch(e){
+ out.classList.remove("typing");
+ if(e&&e.code==="cancelled"){out.parentElement.remove();turns.pop()}
+ else{out.textContent=e&&e.text?strip(e.text):"(sin respuesta)";turns.pop();
+  const m={not_granted:"Necesitas permitir que la página use Claude para probar el asistente.",rate_limited:"Demasiados mensajes seguidos. Espera un momento e intenta de nuevo.",session_expired:"Tu sesión expiró. Vuelve a iniciar sesión en claude.ai.",sampling_disabled:"Claude no está disponible en esta cuenta."};
+  $("err").textContent=m[e&&e.code]||"No se pudo obtener respuesta. Intenta de nuevo.";$("err").hidden=false}
+}finally{busy=false;$("send").disabled=false;$("hs").textContent="en línea"}}
+
+$("bar").addEventListener("submit",e=>{e.preventDefault();send($("inp").value)});
+$("nombre").addEventListener("input",save);$("kb").addEventListener("input",save);
+$("reset").onclick=resetChat;
+$("restore").onclick=()=>{try{localStorage.removeItem("biz_"+cur)}catch(e){}load()};
+load();
+(async()=>{try{sample=window.claude&&await window.claude.use("sample")}catch(e){sample=null}})();
+}
+</script>
