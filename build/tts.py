@@ -1,6 +1,6 @@
 import json, re, sys, numpy as np, soundfile as sf
 from kokoro_onnx import Kokoro
-k = Kokoro("/tmp/claude-0/voices/kokoro.onnx","/tmp/claude-0/voices/voices.bin")
+k = Kokoro("/tmp/claude-0/voices/kokoro-v1.0.onnx","/tmp/claude-0/voices/voices-v1.0.bin")
 out = sys.argv[1]; voice = sys.argv[2] if len(sys.argv)>2 else "em_alex"
 segs = json.load(open(sys.argv[3]))
 meta=[]
