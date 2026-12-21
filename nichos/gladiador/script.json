@@ -1,18 +1,86 @@
 [
-{"id":"s01","text":"Es el año ochenta después de Cristo, y hoy vas a pelear en el Coliseo."},
-{"id":"s02","text":"Hace dos años eras un hombre libre. Ahora perteneces a una escuela de gladiadores."},
-{"id":"s03","text":"Te despiertas en una celda de piedra, debajo de la arena. Huele a sudor, a polvo y a miedo."},
-{"id":"s04","text":"Arriba, cincuenta mil personas gritan tu nombre. O el de tu rival."},
-{"id":"s05","text":"Te ajustas el protector de bronce del brazo. Es casi la única armadura que te dieron."},
-{"id":"s06","text":"Agarras tu gladius, una espada corta de apenas sesenta centímetros."},
-{"id":"s07","text":"Dato real: la mayoría de los combates no terminaban en muerte. Un gladiador era carísimo de entrenar, y su dueño no quería perderlo."},
-{"id":"s08","text":"Pero eso no te calma. Porque hoy, el emperador está mirando."},
-{"id":"s09","text":"La reja se levanta. La luz del sol te ciega."},
-{"id":"s10","text":"Caminas por el túnel, y el rugido de la multitud te golpea el pecho."},
-{"id":"s11","text":"Frente a ti, un reciario. Tridente, red, y casi nada que lo proteja."},
-{"id":"s12","text":"Él es más rápido. Tú eres más fuerte."},
-{"id":"s13","text":"Si ganas, recibirás monedas, fama, y quizá algún día la espada de madera que significa tu libertad."},
-{"id":"s14","text":"Si pierdes, el emperador decidirá con un solo gesto si vives o mueres."},
-{"id":"s15","text":"Respira. Levanta la espada. Que empiece el combate."},
-{"id":"s16","text":"¿Tú sobrevivirías? Escríbelo en los comentarios, y sígueme para más historia en primera persona."}
+{
+"id": "s01",
+"text": "Es el año ochenta después de Cristo, y hoy vas a pelear en el Coliseo."
+},
+{
+"id": "s02",
+"text": "Hace dos años eras un hombre libre. Ahora perteneces a una escuela de gladiadores."
+},
+{
+"id": "s03",
+"text": "Te despiertas en una celda de piedra, debajo de la arena. Huele a sudor, a polvo y a miedo."
+},
+{
+"id": "s04",
+"text": "Arriba, cincuenta mil personas gritan tu nombre. O el de tu rival."
+},
+{
+"id": "s05",
+"text": "Te ajustas el protector de bronce del brazo. Es casi la única armadura que te dieron."
+},
+{
+"id": "s06",
+"text": "Agarras tu gladius, una espada corta de apenas sesenta centímetros."
+},
+{
+"id": "s07",
+"text": "Dato real: la mayoría de los combates no terminaban en muerte. Un gladiador era carísimo de entrenar, y su dueño no quería perderlo."
+},
+{
+"id": "s08",
+"text": "Pero eso no te calma. Porque hoy, el emperador está mirando."
+},
+{
+"id": "s09",
+"text": "La reja se levanta. La luz del sol te ciega."
+},
+{
+"id": "s10",
+"text": "Caminas por el túnel, y el rugido de la multitud te golpea el pecho."
+},
+{
+"id": "s11",
+"text": "Frente a ti, un reciario. Tridente, red, y casi nada que lo proteja."
+},
+{
+"id": "s12",
+"text": "Él es más rápido. Tú eres más fuerte."
+},
+{
+"id": "s13",
+"text": "Si ganas, recibirás monedas, fama, y quizá algún día la espada de madera que significa tu libertad."
+},
+{
+"id": "s14",
+"text": "Si pierdes, el emperador decidirá con un solo gesto si vives o mueres."
+},
+{
+"id": "s15",
+"text": "Respira. Levanta la espada. Que empiece el combate."
+},
+{
+"id": "f1",
+"text": "Él lanza la red. La esquivas por centímetros."
+},
+{
+"id": "f2",
+"text": "El tridente golpea tu escudo. Una vez. Dos veces. Te tiemblan los brazos."
+},
+{
+"id": "f3",
+"text": "Caes de espaldas en la arena. El tridente baja directo hacia tu pecho."
+},
+{
+"id": "f4",
+"text": "Ruedas. El tridente se clava en la arena. Te levantas, y ahora tu espada está en su pecho."
+},
+{
+"id": "f5",
+"text": "Cincuenta mil personas se ponen de pie. Y todas esperan lo mismo: la decisión del emperador."
+},
+{
+"id": "s16",
+"text": "¿Tú sobrevivirías? Escríbelo en los comentarios, y sígueme para más historia en primera persona."
+}
 ]

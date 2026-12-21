@@ -27,7 +27,7 @@ ACC = tuple(cfg["accent"])
 meta = json.load(open(f"{WORK}/vo/voice_meta.json"))
 
 # ---------------------------------------------------------------- sources
-src, src_audio = {}, []
+src, src_audio, audio_by_key = {}, [], {}
 for key, name in cfg["clips"].items():
     path = f"{WORK}/clips/{name}"
     sw, sh = map(int, subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
@@ -43,6 +43,7 @@ for key, name in cfg["clips"].items():
     a = np.frombuffer(subprocess.run(["ffmpeg", "-v", "error", "-i", path, "-ac", "1", "-ar", str(SR),
                                       "-f", "f32le", "-"], capture_output=True).stdout, np.float32)
     src_audio.append(a)
+    audio_by_key[key] = a
 
 # ---------------------------------------------------------------- timeline
 segs, t = [], 0.0
@@ -256,10 +257,30 @@ def build_audio():
     c = np.concatenate([[0], np.cumsum(env)])
     idx = np.arange(n)
     duck = ((c[np.minimum(n, idx + k // 2)] - c[np.maximum(0, idx - k // 2)]) / k).astype(np.float32)
+    # clips' own sound (impacts, crowd) synced to the picture on the listed segments
+    native = np.zeros(n, np.float32)
+    nat_env = np.zeros(n, np.float32)
+    for s in segs:
+        if s["id"] not in cfg.get("native_audio", []):
+            continue
+        key, st0, spd = cfg["shots"][s["id"]][:3]
+        a = audio_by_key[key]
+        ln = int((s["t1"] - s["t0"]) * SR)
+        src_len = int(ln * spd)
+        piece = a[int(st0 * SR): int(st0 * SR) + src_len]
+        if len(piece) < 2:
+            continue
+        piece = np.interp(np.linspace(0, len(piece) - 1, ln), np.arange(len(piece)), piece).astype(np.float32)
+        fade = np.minimum(1, np.minimum(np.arange(ln), ln - np.arange(ln)) / (0.05 * SR)).astype(np.float32)
+        st = int(s["t0"] * SR)
+        piece = (piece * fade)[: n - st]
+        native[st:st + len(piece)] += piece
+        nat_env[st:st + len(piece)] = 1
+    native = native / (np.abs(native).max() + 1e-9)
     amb = np.concatenate(src_audio)
     amb = np.tile(amb, int(np.ceil(n / len(amb))))[:n]
     amb = amb / (np.abs(amb).max() + 1e-9)
-    mix = vo + music * (0.32 - 0.17 * duck) + amb * (0.16 - 0.08 * duck)
+    mix = vo + music * (0.32 - 0.17 * duck) + amb * (0.16 - 0.08 * duck) * (1 - nat_env) + native * (0.55 - 0.2 * duck)
     mix = mix / (np.abs(mix).max() + 1e-9) * 0.95
     sf.write(f"{WORK}/mix.wav", mix, SR)
 

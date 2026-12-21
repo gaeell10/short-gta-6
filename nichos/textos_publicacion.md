@@ -41,3 +41,19 @@ Video creado con IA.
 
 ## Horarios sugeridos
 Publica entre las 18:00 y las 22:00 (hora local de tu público), un video por día, para no competir entre sí.
+
+---
+
+## 3. Pelea en la arena — `out/pelea.mp4` (50 s)
+
+**Título YouTube Shorts:**
+Solo uno sale vivo ⚔️🔥 #shorts
+
+**Descripción YouTube:**
+50.000 personas. Dos guerreros. Solo uno sale vivo. ¿Quieres la parte 2?
+Video creado con IA. Efectos de sonido: Epidemic Sound.
+#gladiador #pelea #roma #coliseo #cinematic #ia #shorts
+
+**TikTok / Instagram / Facebook:**
+Solo uno sale vivo ⚔️ ¿Quieres la parte 2? 👇
+#gladiador #pelea #roma #coliseo #epico #cinematic #ia #ai #fyp #parati
