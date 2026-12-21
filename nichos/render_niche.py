@@ -15,7 +15,9 @@ from scipy.signal import resample_poly
 
 NICHE, WORK, OUT = sys.argv[1], sys.argv[2], sys.argv[3]
 PREVIEW = len(sys.argv) > 4 and sys.argv[4] == "preview"
-W, H, FPS, SR = 1080, 1920, 30, 44100
+import os
+W, H, SR = 1080, 1920, 44100
+FPS = int(os.environ.get("FPS", "60"))
 PAD, VO_OFF, TAIL = 0.15, 0.25, 1.2
 FONT_BLACK = "/usr/share/fonts/opentype/inter/Inter-Black.otf"
 WHITE, BLACK = (255, 255, 255), (0, 0, 0)
@@ -157,9 +159,9 @@ def frame_at(key, st, zoom, cx, cy):
     x0 = min(max(cx * s["w"] - cw / 2, 0), s["w"] - cw)
     y0 = min(max(cy * s["h"] - ch / 2, 0), s["h"] - ch)
     box = (x0, y0, x0 + cw, y0 + ch)
-    f = np.asarray(Image.fromarray(fr[i0]).resize((W, H), Image.BICUBIC, box=box), np.float32)
+    f = np.asarray(Image.fromarray(fr[i0]).resize((W, H), Image.LANCZOS, box=box), np.float32)
     if a > 0.05 and i1 != i0:  # blend neighbours for smoother slow motion
-        g = np.asarray(Image.fromarray(fr[i1]).resize((W, H), Image.BICUBIC, box=box), np.float32)
+        g = np.asarray(Image.fromarray(fr[i1]).resize((W, H), Image.LANCZOS, box=box), np.float32)
         f = f * (1 - a) + g * a
     m = f.mean(axis=2, keepdims=True)
     f = (f - m) * 1.15 + m  # a bit more saturation
@@ -271,12 +273,13 @@ if __name__ == "__main__":
     nfr = int(TOTAL * FPS)
     ff = subprocess.Popen(["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
                            "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-", "-i", f"{WORK}/mix.wav",
-                           "-c:v", "libx264", "-preset", "medium", "-crf", "19", "-pix_fmt", "yuv420p",
+                           "-vf", "unsharp=5:5:0.6:5:5:0.0", "-c:v", "libx264", "-preset", "slow", "-crf", "16",
+                           "-profile:v", "high", "-pix_fmt", "yuv420p",
                            "-c:a", "aac", "-b:a", "192k", "-shortest", "-movflags", "+faststart", OUT],
                           stdin=subprocess.PIPE)
     for i in range(nfr):
         ff.stdin.write(render(i / FPS).tobytes())
-        if i % 300 == 0:
+        if i % 600 == 0:
             print(f"frame {i}/{nfr}", flush=True)
     ff.stdin.close()
     ff.wait()

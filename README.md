@@ -8,8 +8,8 @@ Para regenerarlo: `python3 build/tts.py <work>/vo em_alex build/script.json`, `p
 
 # Shorts de nichos (IA)
 
-- `nichos/out/gladiador.mp4` (1:15) y `nichos/out/gato_gigante.mp4` (1:12): 1080x1920, clips de video IA (Higgsfield, Seedance 2.6) + voz Kokoro `em_alex` + música generada por código
+- `nichos/out/gladiador.mp4` (1:15) y `nichos/out/gato_gigante.mp4` (1:12): 1080x1920 a 60 fps, clips de video IA interpolados a 72 fps (`ffmpeg minterpolate`) (Higgsfield, Seedance 2.6) + voz Kokoro `em_alex` + música generada por código
 - `nichos/<nicho>/script.json` (guion), `nichos/<nicho>/config.json` (tomas, títulos, rótulos)
 - `nichos/textos_publicacion.md`: títulos, descripciones y hashtags por plataforma
 
-Para regenerar: `python3 build/tts.py <work>/vo em_alex nichos/<nicho>/script.json`, `python3 nichos/music_niche.py <work>/music.wav 80 epic|playful`, `python3 nichos/render_niche.py nichos/<nicho> <work> salida.mp4` (con los clips en `<work>/clips/`).
+Para regenerar (clips interpolados con `ffmpeg -i clip.mp4 -vf "minterpolate=fps=72:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1"`): `python3 build/tts.py <work>/vo em_alex nichos/<nicho>/script.json`, `python3 nichos/music_niche.py <work>/music.wav 80 epic|playful`, `python3 nichos/render_niche.py nichos/<nicho> <work> salida.mp4` (con los clips en `<work>/clips/`).
