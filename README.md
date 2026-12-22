@@ -8,7 +8,7 @@ Para regenerarlo: `python3 build/tts.py <work>/vo em_alex build/script.json`, `p
 
 # Shorts de nichos (IA)
 
-- `nichos/out/gladiador.mp4` (1:15) y `nichos/out/gato_gigante.mp4` (1:12): 1080x1920 a 60 fps, clips de video IA interpolados a 72 fps (`ffmpeg minterpolate`) (Higgsfield, Seedance 2.6) + voz Kokoro `em_alex` + música generada por código
+- `nichos/out/gladiador.mp4` (1:29), `nichos/out/gato_gigante.mp4` (1:05) y `nichos/out/pelea.mp4` (0:50): 1080x1920 a 60 fps, clips de video IA interpolados a 72 fps (`ffmpeg minterpolate`) (Higgsfield, Seedance 2.6) + voz Chatterbox (`nichos/tts_chatterbox.py`, voz de referencia `nichos/voz_ref_alex.wav`) + música generada por código
 - `nichos/<nicho>/script.json` (guion), `nichos/<nicho>/config.json` (tomas, títulos, rótulos)
 - `nichos/out/pelea.mp4` (0:50): pelea cinemática con cámaras lentas, impactos y efectos de sonido de Epidemic Sound (vía Higgsfield); `python3 nichos/render_pelea.py nichos/pelea <work> salida.mp4`
 - `nichos/textos_publicacion.md`: títulos, descripciones y hashtags por plataforma
